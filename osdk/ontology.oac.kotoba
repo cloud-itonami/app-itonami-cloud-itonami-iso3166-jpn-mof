@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-jpn-mof
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.mofprocurementcompliancegovernor.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-jpn-mof")
+  (:iri-base "https://itonami.cloud/ns/mof-procurement-compliance-governor#")
+
+  (class :mof-procurement-compliance-governor/ProcurementQualificationRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:mof-procurement-compliance-governor/DomainGovernedArtifact])
+    (:primary-key :mof-procurement-compliance-governor/entityId)
+    (:required [:mof-procurement-compliance-governor/entityId :mof-procurement-compliance-governor/qualificationGrade :mof-procurement-compliance-governor/registrationDate :mof-procurement-compliance-governor/expiryDate :mof-procurement-compliance-governor/isEligible :mof-procurement-compliance-governor/issuingAuthority])
+    (:invariant "A CompliancePhaseRecord cannot transition to 入札 phase unless at least one linked ProcurementQualificationRecord has isEligible=true and expi")
+    (:meaning "Enforces that only operators with valid 全省庁統一資格 registration can proceed to bidding phases."))
+
+  (class :mof-procurement-compliance-governor/ForeignInvestmentScreeningCase
+    (:extends [:kotoba/Resource])
+    (:implements [:mof-procurement-compliance-governor/DomainGovernedArtifact])
+    (:primary-key :mof-procurement-compliance-governor/entityId)
+    (:required [:mof-procurement-compliance-governor/entityId :mof-procurement-compliance-governor/sectorCode :mof-procurement-compliance-governor/notificationDate :mof-procurement-compliance-governor/approvalStatus :mof-procurement-compliance-governor/reviewDeadline :mof-procurement-compliance-governor/isScreeningRequired])
+    (:invariant "A ForeignInvestmentScreeningCase with isScreeningRequired=true must have approvalStatus='approved' before any linked CompliancePhaseRecord r")
+    (:meaning "Ensures FEFTA prior notification is filed and approved before foreign-invested operators enter contract execution."))
+
+  (class :mof-procurement-compliance-governor/CustomsDeclarationRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:mof-procurement-compliance-governor/DomainGovernedArtifact])
+    (:primary-key :mof-procurement-compliance-governor/entityId)
+    (:required [:mof-procurement-compliance-governor/entityId :mof-procurement-compliance-governor/tariffCode :mof-procurement-compliance-governor/declarationDate :mof-procurement-compliance-governor/dutyAmount :mof-procurement-compliance-governor/isCleared :mof-procurement-compliance-governor/originCountryCode])
+    (:invariant "A CustomsDeclarationRecord linked to a CompliancePhaseRecord in 引受 phase must have isCleared=true before the phase can be marked complete.")
+    (:meaning "Validates that cross-border goods deliveries have completed customs clearance before final payment."))
+
+  (class :mof-procurement-compliance-governor/TenderMethodClassification
+    (:extends [:kotoba/Resource])
+    (:implements [:mof-procurement-compliance-governor/DomainGovernedArtifact])
+    (:primary-key :mof-procurement-compliance-governor/entityId)
+    (:required [:mof-procurement-compliance-governor/entityId :mof-procurement-compliance-governor/tenderMethodCode :mof-procurement-compliance-governor/contractValueThreshold :mof-procurement-compliance-governor/classificationDate :mof-procurement-compliance-governor/isApplicable :mof-procurement-compliance-governor/legalBasisArticle])
+    (:invariant "A TenderMethodClassification with isApplicable=true must have its contractValueThreshold consistent with the linked ProcurementQualification")
+    (:meaning "Guarantees the correct tender method is applied based on contract value thresholds under 会計法."))
+
+  (class :mof-procurement-compliance-governor/CompliancePhaseRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:mof-procurement-compliance-governor/DomainGovernedArtifact])
+    (:primary-key :mof-procurement-compliance-governor/entityId)
+    (:required [:mof-procurement-compliance-governor/entityId :mof-procurement-compliance-governor/phaseName :mof-procurement-compliance-governor/phaseStartDate :mof-procurement-compliance-governor/phaseEndDate :mof-procurement-compliance-governor/isPhaseComplete :mof-procurement-compliance-governor/governorStatus])
+    (:invariant "An AuditLedgerEntry with isImmutable=true must never be modified or deleted after creation; only new entries may be appended.")
+    (:meaning "Maintains append-only immutability of the audit trail for public-spend transparency."))
+
+  (class :mof-procurement-compliance-governor/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:mof-procurement-compliance-governor/DomainGovernedArtifact])
+    (:primary-key :mof-procurement-compliance-governor/entityId)
+    (:required [:mof-procurement-compliance-governor/entityId :mof-procurement-compliance-governor/actionType :mof-procurement-compliance-governor/timestamp :mof-procurement-compliance-governor/actorId :mof-procurement-compliance-governor/isImmutable :mof-procurement-compliance-governor/relatedEntityId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "Immutable audit trail entry recording compliance actions, decisions, and state transitions for public-spend transparency."))
+
+  (relation :mof-procurement-compliance-governor/qualificationForPhase
+    (:from :mof-procurement-compliance-governor/ProcurementQualificationRecord)
+    (:to :mof-procurement-compliance-governor/CompliancePhaseRecord)
+    (:foreign-key :mof-procurement-compliance-governor/entityId))
+
+  (relation :mof-procurement-compliance-governor/screeningForPhase
+    (:from :mof-procurement-compliance-governor/ForeignInvestmentScreeningCase)
+    (:to :mof-procurement-compliance-governor/CompliancePhaseRecord)
+    (:foreign-key :mof-procurement-compliance-governor/entityId))
+
+  (relation :mof-procurement-compliance-governor/customsDeclarationForPhase
+    (:from :mof-procurement-compliance-governor/CustomsDeclarationRecord)
+    (:to :mof-procurement-compliance-governor/CompliancePhaseRecord)
+    (:foreign-key :mof-procurement-compliance-governor/entityId))
+
+  (relation :mof-procurement-compliance-governor/tenderMethodForQualification
+    (:from :mof-procurement-compliance-governor/TenderMethodClassification)
+    (:to :mof-procurement-compliance-governor/ProcurementQualificationRecord)
+    (:foreign-key :mof-procurement-compliance-governor/entityId))
+
+  (relation :mof-procurement-compliance-governor/auditEntryForScreening
+    (:from :mof-procurement-compliance-governor/AuditLedgerEntry)
+    (:to :mof-procurement-compliance-governor/ForeignInvestmentScreeningCase)
+    (:foreign-key :mof-procurement-compliance-governor/entityId))
+
+  (action :mof-procurement-compliance-governor/verify-qualification-eligibility
+    (:target :mof-procurement-compliance-governor/ProcurementQualificationRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Validates whether an operator's unified qualification is current and eligible for bidding on MOF procurement contracts."))
+
+  (action :mof-procurement-compliance-governor/initiate-fefta-screening
+    (:target :mof-procurement-compliance-governor/ForeignInvestmentScreeningCase)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Opens a new FEFTA prior foreign-investment notification case when the operator is a foreign investor in a designated sector."))
+
+  (action :mof-procurement-compliance-governor/file-customs-declaration
+    (:target :mof-procurement-compliance-governor/CustomsDeclarationRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Submits a customs/tariff import declaration to the Customs and Tariff Bureau for cross-border goods delivery."))
+
+  (action :mof-procurement-compliance-governor/classify-tender-method
+    (:target :mof-procurement-compliance-governor/TenderMethodClassification)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Determines the applicable tender method under the Accounts Act and Cabinet Order based on contract value and type."))
+
+  (action :mof-procurement-compliance-governor/advance-compliance-phase
+    (:target :mof-procurement-compliance-governor/CompliancePhaseRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transitions the compliance workflow to the next phase after current phase completion is verified."))
+
+  (action :mof-procurement-compliance-governor/append-audit-entry
+    (:target :mof-procurement-compliance-governor/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records an immutable audit trail entry for a compliance action or state transition."))
+
+)
