@@ -8,9 +8,27 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace advanceCompliancePhase {
+export namespace confirmTaxonomyScheme {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalParentScheme: {
+      displayName: 'CanonicalParentScheme';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    codebookDigest: {
+      displayName: 'CodebookDigest';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -22,12 +40,6 @@ export namespace advanceCompliancePhase {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
-    };
-    entityId: {
-      displayName: 'EntityId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -41,35 +53,35 @@ export namespace advanceCompliancePhase {
       nullable: false;
       type: 'string';
     };
-    governorStatus: {
-      displayName: 'GovernorStatus';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    isPhaseComplete: {
-      displayName: 'IsPhaseComplete';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    phaseEndDate: {
-      displayName: 'PhaseEndDate';
+    revisionLabel: {
+      displayName: 'RevisionLabel';
       multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
+      nullable: true;
+      type: 'string';
     };
-    phaseName: {
-      displayName: 'PhaseName';
+    schemeCode: {
+      displayName: 'SchemeCode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    phaseStartDate: {
-      displayName: 'PhaseStartDate';
+    schemeEntryId: {
+      displayName: 'SchemeEntryId';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,28 +98,32 @@ export namespace advanceCompliancePhase {
   };
 
   /**
-   * Transitions the compliance workflow to the next phase after current phase completion is verified.
+   * Confirm ISO3166-JPN-MOF scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.
    */
   export interface Params {
+    readonly canonicalParentScheme: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly codebookDigest: ActionParam.PrimitiveType<'string'>;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
-
-    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly governorStatus?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly isPhaseComplete?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly phaseEndDate: ActionParam.PrimitiveType<'timestamp'>;
+    readonly revisionLabel?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly phaseName: ActionParam.PrimitiveType<'string'>;
+    readonly schemeCode: ActionParam.PrimitiveType<'string'>;
 
-    readonly phaseStartDate: ActionParam.PrimitiveType<'timestamp'>;
+    readonly schemeEntryId: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,68 +133,70 @@ export namespace advanceCompliancePhase {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Transitions the compliance workflow to the next phase after current phase completion is verified.
+     * Confirm ISO3166-JPN-MOF scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: advanceCompliancePhase.Params,
+      args: confirmTaxonomyScheme.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<advanceCompliancePhase.Params>,
+      args: ReadonlyArray<confirmTaxonomyScheme.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Transitions the compliance workflow to the next phase after current phase completion is verified.
+ * Confirm ISO3166-JPN-MOF scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} canonicalParentScheme
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} codebookDigest
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [governorStatus]
- * @param {ActionParam.PrimitiveType<"boolean">} [isPhaseComplete]
- * @param {ActionParam.PrimitiveType<"timestamp">} phaseEndDate
- * @param {ActionParam.PrimitiveType<"string">} phaseName
- * @param {ActionParam.PrimitiveType<"timestamp">} phaseStartDate
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [revisionLabel]
+ * @param {ActionParam.PrimitiveType<"string">} schemeCode
+ * @param {ActionParam.PrimitiveType<"string">} schemeEntryId
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface advanceCompliancePhase extends ActionDefinition<advanceCompliancePhase.Signatures> {
+export interface confirmTaxonomyScheme extends ActionDefinition<confirmTaxonomyScheme.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'advanceCompliancePhase';
-    description: 'Transitions the compliance workflow to the next phase after current phase completion is verified.';
-    displayName: 'Advance Compliance Phase';
+    apiName: 'confirmTaxonomyScheme';
+    description: 'Confirm ISO3166-JPN-MOF scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.';
+    displayName: 'Confirm Taxonomy Scheme';
     modifiedEntities: {
-      CompliancePhaseRecord: {
+      Iso3166JpnMofSchemeEntry: {
         created: true;
         modified: false;
       };
     };
-    parameters: advanceCompliancePhase.ParamsDefinition;
-    rid: 'ri.action.advance-compliance-phase';
+    parameters: confirmTaxonomyScheme.ParamsDefinition;
+    rid: 'ri.action.confirm-taxonomy-scheme';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'advance-compliance-phase';
+    unsanitizedApiName: 'confirm-taxonomy-scheme';
 
-    signatures: advanceCompliancePhase.Signatures;
+    signatures: confirmTaxonomyScheme.Signatures;
   };
-  apiName: 'advanceCompliancePhase';
+  apiName: 'confirmTaxonomyScheme';
   type: 'action';
-  unsanitizedApiName: 'advance-compliance-phase';
+  unsanitizedApiName: 'confirm-taxonomy-scheme';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const advanceCompliancePhase: advanceCompliancePhase = {
-  apiName: 'advanceCompliancePhase',
+export const confirmTaxonomyScheme: confirmTaxonomyScheme = {
+  apiName: 'confirmTaxonomyScheme',
   type: 'action',
-  unsanitizedApiName: 'advance-compliance-phase',
+  unsanitizedApiName: 'confirm-taxonomy-scheme',
   osdkMetadata: $osdkMetadata,
 };

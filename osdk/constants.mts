@@ -1,11 +1,33 @@
 export const REPO_FULL_NAME = "cloud-itonami/app-itonami-cloud-itonami-iso3166-jpn-mof" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-iso3166--v1" as const;
-export const ONTOLOGY_NAMESPACE = "cloud.itonami.mofprocurementcompliancegovernor" as const;
+export const ONTOLOGY_NAMESPACE = "cloud.itonami.iso3166jpnmof" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiCloudItonamiIso3166JpnMof" as const;
-export const ONTOLOGY_DISPLAY_NAME = "MOF Procurement Compliance Governor" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for navigating MOF procurement qualification, FEFTA foreign-investment screening, and customs/tariff compliance for public-sector delivery contracts in Japan." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
-export const SDK_PACKAGE_NAME = "@itonami/mof-procurement-compliance-governor-osdk/1" as const;
+export const ONTOLOGY_DISPLAY_NAME = "ISO3166-JPN-MOF Canonical Taxonomy" as const;
+export const ONTOLOGY_SUMMARY = "ISO3166-JPN-MOF: cloud-itonami-iso3166-jpn-mof" as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "confirmed" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.BunruiTaikeiScheme" as const;
+export const CANONICAL_PARENT_INTERFACE = "oac.KuniChiikiBunrui" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.BunruiTaikeiScheme)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "iso3166JpnMofToRepositoryAnchor",
+    "fromObject": "Iso3166JpnMofSchemeEntry",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "iso3166JpnMofToCanonicalParent",
+    "fromObject": "Iso3166JpnMofSchemeEntry",
+    "targetObject": "oac.BunruiTaikeiScheme",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 7 as const;
+export const SDK_PACKAGE_NAME = "@itonami/iso3166-jpn-mof-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
 export const RESERVED_YATAVERSE_PORT = 8788 as const;
@@ -17,37 +39,23 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "ProcurementQualificationRecord": "entityId",
-  "ForeignInvestmentScreeningCase": "entityId",
-  "CustomsDeclarationRecord": "entityId",
-  "TenderMethodClassification": "entityId",
-  "CompliancePhaseRecord": "entityId",
-  "AuditLedgerEntry": "entityId"
+  "Iso3166JpnMofSchemeEntry": "schemeEntryId",
+  "Iso3166JpnMofConceptNode": "conceptNodeId",
+  "Iso3166JpnMofCrosswalkEdge": "crosswalkEdgeId",
+  "Iso3166JpnMofReceipt": "receiptId"
 } as const;
 export const ACTION_BINDINGS = {
-  "verify-qualification-eligibility": {
-    "objectType": "ProcurementQualificationRecord",
-    "primaryKey": "entityId"
+  "confirm-taxonomy-scheme": {
+    "objectType": "Iso3166JpnMofSchemeEntry",
+    "primaryKey": "schemeEntryId"
   },
-  "initiate-fefta-screening": {
-    "objectType": "ForeignInvestmentScreeningCase",
-    "primaryKey": "entityId"
+  "register-concept-node": {
+    "objectType": "Iso3166JpnMofConceptNode",
+    "primaryKey": "conceptNodeId"
   },
-  "file-customs-declaration": {
-    "objectType": "CustomsDeclarationRecord",
-    "primaryKey": "entityId"
-  },
-  "classify-tender-method": {
-    "objectType": "TenderMethodClassification",
-    "primaryKey": "entityId"
-  },
-  "advance-compliance-phase": {
-    "objectType": "CompliancePhaseRecord",
-    "primaryKey": "entityId"
-  },
-  "append-audit-entry": {
-    "objectType": "AuditLedgerEntry",
-    "primaryKey": "entityId"
+  "record-crosswalk-edge": {
+    "objectType": "Iso3166JpnMofCrosswalkEdge",
+    "primaryKey": "crosswalkEdgeId"
   }
 } as const;
 export type ActionApiName = keyof typeof ACTION_BINDINGS;
